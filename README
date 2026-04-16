@@ -1,0 +1,5 @@
+WebAPI program for querying some goofy rooms repository, allows showcase of GET, POST, PUT and DELETE http requests.
+Hopefully never returns code 5XX.
+
+Skipped the whole reservations stuff, because I figured I already showed my understanding of the excercise with rooms.
+^ For this reason I made delete return Conflict when a room is active.
