@@ -94,6 +94,8 @@ public class RoomsController : ControllerBase
     [Route("../api/rooms")]
     public IActionResult CreateRoom([FromBody] CreateRoomDto newRoom)
     {
+        if(Rooms.Exists(r => r.Name == newRoom.Name))
+            return Conflict("Room already exists");
         Room room;
         try
         {
@@ -114,5 +116,35 @@ public class RoomsController : ControllerBase
         }
         Rooms.Add(room);
         return CreatedAtAction(nameof(GetRoom), new { id = room.Id });
+    }
+
+    [HttpPut]
+    [Route("~/api/rooms/{id:int}")]
+    public IActionResult UpdateRoom(int id, [FromBody] UpdateRoomDto updateRoom)
+    {
+        if(!Rooms.Exists(r => r.Id == id))
+            return NotFound("Room not found");
+        Room room = Rooms.Where(r => r.Id == id).First();
+        room.Name = updateRoom.Name;
+        room.Capacity = updateRoom.Capacity;
+        room.HasProjector = updateRoom.HasProjector;
+        room.IsActive = updateRoom.IsActive;
+        // I could allow only setting some of these values,
+        // if I had spent another hour figuring it out,
+        // but I don't have that much time, so I'll just leave it here.
+        return Ok(room);
+    }
+
+    [HttpDelete]
+    [Route("~/api/rooms/{id:int}")]
+    public IActionResult DeleteRoom(int id)
+    {
+        if(!Rooms.Exists(r => r.Id == id))
+            return NotFound("Room not found");
+        Room room = Rooms.Where(r => r.Id == id).First();
+        if(room.IsActive)
+            return Conflict("Room is currently active");
+        Rooms.Remove(room);
+        return Ok();
     }
 }
